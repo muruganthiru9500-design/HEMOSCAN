@@ -8,37 +8,57 @@
 </head>
 <body>
 
-    <h1>HemoScan AI Screening</h1>
-    <p>Experimental AI research demonstration</p>
+<h1>HemoScan AI Screening</h1>
+<p>Experimental image research module</p>
 
-    <h2>Screening Workflow</h2>
+<h2>Upload Research Image</h2>
 
-    <ol>
-        <li>Upload research image</li>
-        <li>Image preprocessing</li>
-        <li>AI model research</li>
-        <li>Experimental result review</li>
-    </ol>
+<input type="file" id="imageInput" accept="image/*">
 
-    <h2>AI Model Status</h2>
-    <p>AI model integration is under development.</p>
+<br><br>
 
-    <button onclick="showResult()">Run AI Demonstration</button>
+<img id="preview" style="max-width:350px; display:none;">
 
-    <div id="result"></div>
+<br><br>
 
-    <script>
-        function showResult() {
-            document.getElementById("result").innerHTML =
-                "<h3>Demonstration completed</h3>" +
-                "<p>No anemia prediction was performed.</p>" +
-                "<p>A validated AI model and laboratory reference data are required.</p>";
-        }
-    </script>
+<button onclick="showResult()">Run AI Demonstration</button>
 
-    <p><strong>Research prototype only. Not a medical diagnosis.</strong></p>
+<div id="result"></div>
 
-    <a href="/ai-research">Back to AI Research</a>
+<script>
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+
+input.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        document.getElementById("result").innerHTML = "";
+    }
+});
+
+function showResult() {
+    if (!input.files.length) {
+        alert("Please upload an image first.");
+        return;
+    }
+
+    document.getElementById("result").innerHTML = `
+        <h2>Image Received Successfully</h2>
+        <p>Image preview completed.</p>
+        <p><strong>AI model status:</strong> Under development.</p>
+        <p>No anemia prediction has been performed.</p>
+    `;
+}
+</script>
+
+<hr>
+
+<p><strong>Research prototype only. Not a medical diagnosis.</strong></p>
+
+<a href="/ai-research">Back to AI Research</a>
 
 </body>
 </html>
