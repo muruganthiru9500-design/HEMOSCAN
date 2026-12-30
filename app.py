@@ -212,3 +212,29 @@ def ai_research():
 @app.route("/image-preprocessing")
 def image_preprocessing():
     return render_template("image_preprocessing.html")
+@app.route("/process-image/<filename>")
+def process_image(filename):
+    import cv2
+    import os
+
+    path = os.path.join("static", "uploads", filename)
+
+    image = cv2.imread(path)
+
+    if image is None:
+        return "Image not found"
+
+    resized = cv2.resize(image, (500, 500))
+    denoised = cv2.GaussianBlur(resized, (5, 5), 0)
+
+    lab = cv2.cvtColor(denoised, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    enhanced = cv2.merge((clahe.apply(l), a, b))
+    enhanced = cv2.cvtColor(enhanced, cv2.COLOR_LAB2BGR)
+
+    output = os.path.join("static", "uploads", "processed_" + filename)
+    cv2.imwrite(output, enhanced)
+
+    return f'<h2>Image preprocessing completed</h2><img src="/{output}" width="500"><p>Research image processing only. No anemia diagnosis.</p><a href="/image-preprocessing">Back</a>'
