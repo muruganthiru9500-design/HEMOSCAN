@@ -165,7 +165,37 @@ def dashboard():
         records=records
     )
 
+@app.route("/export")
+def export_records():
 
+    conn = get_db()
+
+    records = conn.execute(
+        "SELECT * FROM records ORDER BY id DESC"
+    ).fetchall()
+
+    conn.close()
+
+    output = "ID,Participant,Category,Brightness,Sharpness,Date\n"
+
+    for record in records:
+        output += (
+            f"{record['id']},"
+            f"{record['participant_code']},"
+            f"{record['category']},"
+            f"{record['brightness']},"
+            f"{record['sharpness']},"
+            f"{record['created_at']}\n"
+        )
+
+    return Response(
+        output,
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition":
+            "attachment; filename=hemoscan_records.csv"
+        }
+    )
 @app.errorhandler(413)
 def file_too_large(error):
     return "Maximum image size is 8 MB.", 413
