@@ -2,16 +2,43 @@
 from flask import Flask, render_template, request
 from werkzeug.utils import secure_filename
 import os
+import sqlite3
 import cv2
 import numpy as np
+from datetime import datetime
 
 app = Flask(__name__)
 
 UPLOAD_FOLDER = "static/uploads"
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
+DATABASE = "hemoscan.db"
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
+
+
+def get_db():
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def create_database():
+    connection = get_db()
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS records (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            participant_code TEXT,
+            category TEXT,
+            filename TEXT,
+            brightness REAL,
+            sharpness REAL,
+            created_at TEXT
+        )
+    """)
+    connection.commit()
+    connection.close()
 
 
 def analyze_image(image_path):
@@ -23,21 +50,20 @@ def analyze_image(image_path):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
     brightness = float(np.mean(gray))
-    sharpness = float(cv2.Laplacian(
-        gray, cv2.CV_64F
-    ).var())
+    sharpness = float(
+        cv2.Laplacian(gray, cv2.CV_64F).var()
+    )
 
-    if brightness < 60:
-        brightness_status = "Too dark"
-    elif brightness > 200:
-        brightness_status = "Too bright"
-    else:
-        brightness_status = "Acceptable"
+    brightness_status = (
+        "Too dark" if brightness < 60
+        else "Too bright" if brightness > 200
+        else "Acceptable"
+    )
 
-    if sharpness < 50:
-        sharpness_status = "Possibly blurry"
-    else:
-        sharpness_status = "Acceptable"
+    sharpness_status = (
+        "Possibly blurry" if sharpness < 50
+        else "Acceptable"
+    )
 
     return {
         "brightness": round(brightness, 2),
@@ -54,19 +80,23 @@ def home():
 
 @app.route("/upload", methods=["GET", "POST"])
 def upload():
-
     if request.method == "POST":
 
         image = request.files.get("image")
-
-        participant = request.form.get("participant_code", "")
+        participant = request.form.get("participant_code", "").strip()
         category = request.form.get("image_category", "")
 
-        if not image or image.filename == "":
+        if not participant:
+            return "Please enter a participant code."
+
+        if category not in {"eyelid", "fingernail"}:
+            return "Invalid image category."
+
+        if not image or not image.filename:
             return "Please select an image."
 
         if "." not in image.filename:
-            return "Invalid image filename."
+            return "Invalid filename."
 
         extension = image.filename.rsplit(".", 1)[-1].lower()
 
@@ -80,6 +110,7 @@ def upload():
         if not filename:
             return "Invalid filename."
 
+        filename = datetime.now().strftime("%Y%m%d%H%M%S%f") + "_" + filename
         image_path = os.path.join(UPLOAD_FOLDER, filename)
 
         image.save(image_path)
@@ -88,7 +119,26 @@ def upload():
 
         if result is None:
             os.remove(image_path)
-            return "Unable to read this image. Please upload a valid image."
+            return "Unable to read this image."
+
+        connection = get_db()
+
+        connection.execute("""
+            INSERT INTO records
+            (participant_code, category, filename,
+             brightness, sharpness, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            participant,
+            category,
+            filename,
+            result["brightness"],
+            result["sharpness"],
+            datetime.now().strftime("%Y-%m-%d %H:%M")
+        ))
+
+        connection.commit()
+        connection.close()
 
         return render_template(
             "result.html",
@@ -103,12 +153,24 @@ def upload():
 
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html")
+    connection = get_db()
+    records = connection.execute(
+        "SELECT * FROM records ORDER BY id DESC"
+    ).fetchall()
+    connection.close()
+
+    return render_template(
+        "dashboard.html",
+        records=records
+    )
 
 
 @app.errorhandler(413)
 def file_too_large(error):
-    return "Image is too large. Maximum size is 8 MB.", 413
+    return "Maximum image size is 8 MB.", 413
+
+
+create_database()
 
 
 if __name__ == "__main__":
