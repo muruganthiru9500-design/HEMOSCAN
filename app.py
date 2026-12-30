@@ -209,3 +209,6 @@ if __name__ == "__main__":
 @app.route("/ai-research")
 def ai_research():
     return render_template("ai_research.html")
+@app.route("/image-preprocessing")
+def image_preprocessing():
+    return render_template("image_preprocessing.html")
