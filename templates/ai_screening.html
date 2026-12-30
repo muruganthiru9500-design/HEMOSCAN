@@ -22,6 +22,9 @@
 <br><br>
 
 <button onclick="showResult()">Run AI Demonstration</button>
+    <button type="button" onclick="downloadReport()">
+    Download Screening Report
+</button>
 
 <div id="result"></div>
 
@@ -35,6 +38,26 @@
 </div>
 
 <script>
+    function downloadReport() {
+    const report = `
+HEMOSCAN - AI RESEARCH REPORT
+
+Image status: Uploaded
+AI model: Under development
+Clinical validation: Pending
+Haemoglobin measurement: Not available
+
+No anemia prediction has been performed.
+Research prototype only.
+`;
+
+    const blob = new Blob([report], {type: "text/plain"});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "HemoScan_Report.txt";
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
 const input = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
 
