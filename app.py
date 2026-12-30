@@ -206,3 +206,6 @@ create_database()
 
 if __name__ == "__main__":
     app.run()
+@app.route("/ai-research")
+def ai_research():
+    return render_template("ai_research.html")
