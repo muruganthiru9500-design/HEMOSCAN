@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HemoScan AI Screening</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <h1>HemoScan AI Screening</h1>
+    <p>Experimental AI research demonstration</p>
+
+    <h2>Screening Workflow</h2>
+
+    <ol>
+        <li>Upload research image</li>
+        <li>Image preprocessing</li>
+        <li>AI model research</li>
+        <li>Experimental result review</li>
+    </ol>
+
+    <h2>AI Model Status</h2>
+    <p>AI model integration is under development.</p>
+
+    <button onclick="showResult()">Run AI Demonstration</button>
+
+    <div id="result"></div>
+
+    <script>
+        function showResult() {
+            document.getElementById("result").innerHTML =
+                "<h3>Demonstration completed</h3>" +
+                "<p>No anemia prediction was performed.</p>" +
+                "<p>A validated AI model and laboratory reference data are required.</p>";
+        }
+    </script>
+
+    <p><strong>Research prototype only. Not a medical diagnosis.</strong></p>
+
+    <a href="/ai-research">Back to AI Research</a>
+
+</body>
+</html>
