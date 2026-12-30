@@ -28,40 +28,23 @@
 
 <div id="result"></div>
 
-<h2>Sample AI Screening Demonstration</h2>
+<h2>AI Screening Sample Cases</h2>
 
+{% set cases = [
+    {"number": 1, "result": "No Anemia"},
+    {"number": 2, "result": "No Anemia"},
+    {"number": 3, "result": "Anemia"}
+] %}
+
+{% for case in cases %}
 <div class="card">
-    <h3> Case 1</h3>
-    <h2>No Anemia</h2>
-    <p>Simulated demonstration result</p>
+    <h3>Sample Case {{ case.number }}</h3>
+    <h2>{{ case.result }}</h2>
+    <p>Simulated demonstration result only.</p>
 </div>
+{% endfor %}
 
-<div class="card">
-    <h3>Case 2</h3>
-    <h2>No Anemia</h2>
-    <p>Simulated demonstration result</p>
-</div>
-
-<div class="card">
-    <h3> Case 3</h3>
-    <h2>Anemia</h2>
-    <p>Simulated demonstration result</p>
-</div>
-
-<p><strong>Important:</strong> These are manually defined sample labels, not AI predictions or medical findings. No anemia detection has been performed.</p>
-
-<div class="card">
-    <h2>Screening Report</h2>
-    <p>Image status: <strong id="imageStatus">Waiting</strong></p>
-    <p>AI model status: <strong>Under development</strong></p>
-    <p>Clinical validation: <strong>Pending</strong></p>
-    <p>Haemoglobin measurement: <strong>Not available</strong></p>
-    <p><strong>No anemia prediction has been performed.</strong></p>
-</div>
-
-<script>
-    function downloadReport() {
-    const report = `
+<p><strong>Notice:</strong> These labels are manually assigned examples, not AI predictions or medical findings.</p>
 HEMOSCAN - AI RESEARCH REPORT
 
 Image status: Uploaded
