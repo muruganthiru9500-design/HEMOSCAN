@@ -42,6 +42,7 @@ input.addEventListener("change", function() {
     const file = this.files[0];
 
     if (file) {
+        document.getElementById("imageStatus").textContent = "Image uploaded";
         preview.src = URL.createObjectURL(file);
         preview.style.display = "block";
         document.getElementById("result").innerHTML = "";
