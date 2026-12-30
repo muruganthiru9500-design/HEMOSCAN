@@ -5,6 +5,8 @@
     <title>HemoScan Research Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,20 +15,30 @@
         }
 
         .container {
-            background: white;
             max-width: 1000px;
             margin: auto;
-            padding: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
             border-radius: 15px;
-            overflow-x: auto;
+            box-shadow: 0 3px 12px #0001;
         }
 
         h1 { color: #146da5; }
 
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #146da5;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 15px;
         }
 
         th, td {
@@ -44,6 +56,11 @@
             background: #edf4fa;
         }
 
+        .chart-container {
+            max-width: 650px;
+            margin: auto;
+        }
+
         a { color: #146da5; }
     </style>
 </head>
@@ -54,56 +71,91 @@
 
     <h1>🩸 HemoScan Dashboard</h1>
 
-    <h3>Research Image Records</h3>
+    <div class="card">
+        <h3>Total Research Records</h3>
+        <div class="number">{{ records|length }}</div>
+    </div>
 
-    <p>Total uploaded records: {{ records|length }}</p>
+    <div class="card">
+        <h3>Image Quality Overview</h3>
+        <div class="chart-container">
+            <canvas id="qualityChart"></canvas>
+        </div>
+    </div>
 
-    {% if records %}
+    <div class="card">
+        <h3>Research Image Records</h3>
 
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Participant</th>
-            <th>Category</th>
-            <th>Brightness</th>
-            <th>Sharpness</th>
-            <th>Date</th>
-        </tr>
+        {% if records %}
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Participant</th>
+                <th>Category</th>
+                <th>Brightness</th>
+                <th>Sharpness</th>
+                <th>Date</th>
+            </tr>
 
-        {% for record in records %}
-        <tr>
-            <td>{{ record.id }}</td>
-            <td>{{ record.participant_code }}</td>
-            <td>{{ record.category }}</td>
-            <td>{{ record.brightness }}</td>
-            <td>{{ record.sharpness }}</td>
-            <td>{{ record.created_at }}</td>
-        </tr>
-        {% endfor %}
-
-    </table>
-
-    {% else %}
-
-    <p>No research images uploaded yet.</p>
-
-    {% endif %}
-
-    <br>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.id }}</td>
+                <td>{{ record.participant_code }}</td>
+                <td>{{ record.category }}</td>
+                <td>{{ record.brightness }}</td>
+                <td>{{ record.sharpness }}</td>
+                <td>{{ record.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No research records available.</p>
+        {% endif %}
+    </div>
 
     <a href="/">Home</a> |
     <a href="/upload">Upload New Image</a>
 
-    <hr>
-
-    <p>
-        <small>
-            Technical image-quality information only.
-            Not a medical diagnosis.
-        </small>
-    </p>
+    <p><small>
+        Technical image-quality information only.
+        Not a medical diagnosis.
+    </small></p>
 
 </div>
+
+<script>
+const records = [
+    {% for record in records %}
+    {
+        brightness: {{ record.brightness|float }},
+        sharpness: {{ record.sharpness|float }}
+    },
+    {% endfor %}
+];
+
+new Chart(document.getElementById("qualityChart"), {
+    type: "bar",
+    data: {
+        labels: records.map((r, i) => "Image " + (i + 1)),
+        datasets: [
+            {
+                label: "Brightness",
+                data: records.map(r => r.brightness)
+            },
+            {
+                label: "Sharpness",
+                data: records.map(r => r.sharpness)
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
 
 </body>
 </html>
