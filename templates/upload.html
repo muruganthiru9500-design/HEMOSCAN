@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HemoScan - Image Upload</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #edf4fa;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 550px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #146da5;
+        }
+
+        input, select {
+            margin: 15px;
+            padding: 12px;
+            width: 85%;
+        }
+
+        button {
+            background: #146da5;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>HemoScan Image Upload</h1>
+
+        <p>Upload an image for experimental image-quality checking.</p>
+
+        <form method="POST" action="/upload" enctype="multipart/form-data">
+
+            <label>Participant Code</label><br>
+            <input type="text" name="participant_code"
+                   placeholder="Enter participant code" required>
+
+            <br>
+
+            <label>Image Category</label><br>
+            <select name="image_category" required>
+                <option value="eyelid">Eyelid</option>
+                <option value="fingernail">Fingernail</option>
+            </select>
+
+            <br>
+
+            <label>Select Image</label><br>
+            <input type="file" name="image" accept="image/*" required>
+
+            <br>
+
+            <button type="submit">Upload Image</button>
+        </form>
+
+        <p><a href="/">Back to Home</a></p>
+
+        <small>
+            Experimental research prototype only.
+            Not a medical diagnostic tool.
+        </small>
+    </div>
+</body>
+</html>
