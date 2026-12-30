@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HemoScan - Upload Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #edf4fa;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            max-width: 550px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #146da5;
+        }
+
+        .message {
+            background: #e5f4e9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        a {
+            color: #146da5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>🩸 HemoScan Result</h1>
+
+        <div class="message">
+            <h3>Image uploaded successfully!</h3>
+        </div>
+
+        <p>Participant: {{ participant_code }}</p>
+        <p>Image category: {{ image_category }}</p>
+
+        <p>
+            Your image is ready for experimental
+            image-quality analysis.
+        </p>
+
+        <p><b>No medical diagnosis has been performed.</b></p>
+
+        <a href="/upload">Upload another image</a>
+        <br><br>
+        <a href="/">Back to Home</a>
+
+    </div>
+</body>
+</html>
