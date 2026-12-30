@@ -238,3 +238,6 @@ def process_image(filename):
     cv2.imwrite(output, enhanced)
 
     return f'<h2>Image preprocessing completed</h2><img src="/{output}" width="500"><p>Research image processing only. No anemia diagnosis.</p><a href="/image-preprocessing">Back</a>'
+@app.route("/ai-screening")
+def ai_screening():
+    return render_template("ai_screening.html")
