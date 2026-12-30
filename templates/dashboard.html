@@ -1,67 +1,109 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>HemoScan Dashboard</title>
+    <title>HemoScan Research Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
         body {
             font-family: Arial, sans-serif;
             background: #edf4fa;
-            text-align: center;
-            padding: 30px;
+            padding: 20px;
         }
 
         .container {
             background: white;
-            max-width: 650px;
+            max-width: 1000px;
             margin: auto;
-            padding: 30px;
+            padding: 25px;
             border-radius: 15px;
+            overflow-x: auto;
         }
 
-        h1 {
-            color: #146da5;
+        h1 { color: #146da5; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
         }
 
-        .feature {
-            background: #e8f2fa;
-            padding: 15px;
-            margin: 15px;
-            border-radius: 10px;
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
         }
 
-        a {
-            color: #146da5;
+        th {
+            background: #123e63;
+            color: white;
         }
+
+        tr:nth-child(even) {
+            background: #edf4fa;
+        }
+
+        a { color: #146da5; }
     </style>
 </head>
 
 <body>
-    <div class="container">
 
-        <h1>🩸 HemoScan Dashboard</h1>
+<div class="container">
 
-        <div class="feature">
-            <h3>Image Collection</h3>
-            <p>Upload research images.</p>
-        </div>
+    <h1>🩸 HemoScan Dashboard</h1>
 
-        <div class="feature">
-            <h3>Image Quality</h3>
-            <p>Future technical image-quality analysis.</p>
-        </div>
+    <h3>Research Image Records</h3>
 
-        <div class="feature">
-            <h3>Research Records</h3>
-            <p>Organize experimental project records.</p>
-        </div>
+    <p>Total uploaded records: {{ records|length }}</p>
 
-        <a href="/">Home</a> |
-        <a href="/upload">Upload Image</a>
+    {% if records %}
 
-        <p><small>Not a medical diagnostic device.</small></p>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Participant</th>
+            <th>Category</th>
+            <th>Brightness</th>
+            <th>Sharpness</th>
+            <th>Date</th>
+        </tr>
 
-    </div>
+        {% for record in records %}
+        <tr>
+            <td>{{ record.id }}</td>
+            <td>{{ record.participant_code }}</td>
+            <td>{{ record.category }}</td>
+            <td>{{ record.brightness }}</td>
+            <td>{{ record.sharpness }}</td>
+            <td>{{ record.created_at }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>No research images uploaded yet.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="/">Home</a> |
+    <a href="/upload">Upload New Image</a>
+
+    <hr>
+
+    <p>
+        <small>
+            Technical image-quality information only.
+            Not a medical diagnosis.
+        </small>
+    </p>
+
+</div>
+
 </body>
 </html>
