@@ -12,45 +12,48 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 @app.route("/")
 def home():
-    return """
-    <h1>🩸 Welcome to HemoScan AI</h1>
-    <p>AI-Assisted Anemia Screening Support Prototype</p>
-    <a href="/upload">Upload Image</a>
-    <p>Experimental prototype. Not a medical diagnostic tool.</p>
-    """
+    return render_template("index.html")
 
 
 @app.route("/upload", methods=["GET", "POST"])
 def upload():
+
     if request.method == "POST":
 
-        if "image" not in request.files:
-            return "No image selected"
+        image = request.files.get("image")
 
-        image = request.files["image"]
+        participant = request.form.get("participant_code")
+        category = request.form.get("image_category")
 
-        if image.filename == "":
-            return "Please select an image"
+        if not image or image.filename == "":
+            return "Please select an image."
 
         extension = image.filename.rsplit(".", 1)[-1].lower()
 
         if extension not in ALLOWED_EXTENSIONS:
-            return "Please upload JPG, JPEG or PNG images only."
+            return "Upload JPG, JPEG or PNG only."
 
         os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
         filename = secure_filename(image.filename)
-        image.save(os.path.join(UPLOAD_FOLDER, filename))
 
-        return f"""
-        <h1>Image uploaded successfully!</h1>
-        <p>Your image: {filename}</p>
-        <p>This prototype has not performed medical analysis.</p>
-        <a href="/">Back to Home</a>
-        """
+        image.save(
+            os.path.join(UPLOAD_FOLDER, filename)
+        )
+
+        return render_template(
+            "result.html",
+            participant_code=participant,
+            image_category=category
+        )
 
     return render_template("upload.html")
 
 
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
+
+
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)
