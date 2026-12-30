@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,7 +10,7 @@
             font-family: Arial, sans-serif;
             background: #edf4fa;
             text-align: center;
-            padding: 30px;
+            padding: 25px;
         }
 
         .container {
@@ -20,9 +21,7 @@
             border-radius: 15px;
         }
 
-        h1 {
-            color: #146da5;
-        }
+        h1 { color: #146da5; }
 
         input, select {
             margin: 15px;
@@ -38,45 +37,77 @@
             border-radius: 8px;
             cursor: pointer;
         }
+
+        #preview {
+            max-width: 100%;
+            max-height: 250px;
+            margin: 15px;
+            border-radius: 10px;
+            display: none;
+        }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1>HemoScan Image Upload</h1>
+<div class="container">
 
-        <p>Upload an image for experimental image-quality checking.</p>
+    <h1>🩸 HemoScan AI</h1>
+    <h3>Upload Research Image</h3>
 
-        <form method="POST" action="/upload" enctype="multipart/form-data">
+    <form method="POST" action="/upload"
+          enctype="multipart/form-data">
 
-            <label>Participant Code</label><br>
-            <input type="text" name="participant_code"
-                   placeholder="Enter participant code" required>
+        <label>Participant Code</label><br>
+        <input type="text" name="participant_code"
+               placeholder="Enter participant code" required>
 
-            <br>
+        <br>
 
-            <label>Image Category</label><br>
-            <select name="image_category" required>
-                <option value="eyelid">Eyelid</option>
-                <option value="fingernail">Fingernail</option>
-            </select>
+        <label>Image Category</label><br>
+        <select name="image_category" required>
+            <option value="eyelid">Eyelid</option>
+            <option value="fingernail">Fingernail</option>
+        </select>
 
-            <br>
+        <br>
 
-            <label>Select Image</label><br>
-            <input type="file" name="image" accept="image/*" required>
+        <label>Select Image (JPG or PNG)</label><br>
+        <input type="file" id="image" name="image"
+               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+               required>
 
-            <br>
+        <br>
 
-            <button type="submit">Upload Image</button>
-        </form>
+        <img id="preview" alt="Selected image preview">
 
-        <p><a href="/">Back to Home</a></p>
+        <br>
 
-        <small>
-            Experimental research prototype only.
-            Not a medical diagnostic tool.
-        </small>
-    </div>
+        <button type="submit">Analyze Image Quality</button>
+
+    </form>
+
+    <p><a href="/">Back to Home</a></p>
+
+    <small>Experimental research prototype only.
+        Not a medical diagnostic device.</small>
+
+</div>
+
+<script>
+    const imageInput = document.getElementById("image");
+    const preview = document.getElementById("preview");
+
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+        } else {
+            preview.style.display = "none";
+        }
+    });
+</script>
+
 </body>
 </html>
